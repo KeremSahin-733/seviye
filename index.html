@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0d12" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Seviye" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Seviye Atlama</title>
+<style>
+:root{--bg:#0b0d12;--card:#151a23;--line:#26303f;--txt:#e9eef7;--mut:#8b97ab;--acc:#7c5cff;--acc2:#22d3a6;--gold:#ffc857}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt)}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 24px}
+.hdr{display:flex;gap:14px;align-items:center;background:linear-gradient(160deg,#1a2130,#12161f);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:6px}
+.lvl{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#8b6cff,#4b2fd6);box-shadow:0 0 22px rgba(124,92,255,.45)}
+.lvlnum{font-size:24px;font-weight:800;line-height:1}
+.lvlsub{font-size:8px;letter-spacing:1.5px;opacity:.85;margin-top:2px}
+.hinfo{flex:1;min-width:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px;gap:8px}
+.mut{color:var(--mut);font-size:13px}
+.bar{height:8px;background:#0c1017;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .35s}
+.bar.big{height:12px}
+.chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 8px;border-radius:99px;background:#0f141d;border:1px solid var(--line);color:#cfd8e6}
+.chip.gold{color:var(--gold);border-color:#3a2f14}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin:18px 4px 8px;font-weight:700}
+.quest{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px;color:var(--txt);font:inherit;cursor:pointer;transition:transform .12s,background .2s,border-color .2s}
+.quest:active{transform:scale(.985)}
+.quest.on{background:linear-gradient(120deg,#17281f,#16211c);border-color:#2f6b52}
+.box{width:26px;height:26px;flex:0 0 26px;border-radius:8px;border:2px solid #38445a;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--acc2)}
+.quest.on .box{background:var(--acc2);border-color:var(--acc2);color:#06231a}
+.qtxt{flex:1;min-width:0}
+.qtxt b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quest.on .qtxt b{color:#9fb0c6;text-decoration:line-through}
+.qtxt small{color:var(--mut);font-size:12px}
+.boss{background:linear-gradient(150deg,#2a1830,#1a1220);border-color:#4a2a52}
+.boss.done{background:linear-gradient(150deg,#142a20,#101c18);border-color:#2f6b52}
+.tag{font-size:10px;letter-spacing:1.4px;color:#ff8ad1;font-weight:800}
+.bossTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.bossName{font-weight:700;font-size:17px;margin-bottom:10px}
+.bossBottom{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.ok{color:var(--acc2);font-weight:700;font-size:14px}
+.btn{background:linear-gradient(180deg,#8b6cff,#6a45f0);border:0;color:#fff;font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;cursor:pointer}
+.btn.sm{padding:7px 14px;font-size:14px}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#0f141d;border:1px solid var(--line);color:#cfd8e6;font-weight:600}
+.btn.danger{background:#2a1418;border:1px solid #5a2430;color:#ff9aa8}
+.stat{margin-bottom:14px}
+.stat .row{margin-bottom:5px;font-size:14px}
+.sbar{height:9px;background:#0c1017;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.sbar i{display:block;height:100%;background:linear-gradient(90deg,#22d3a6,#7c5cff);transition:width .35s}
+.reward{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px}
+.reward b{font-size:15px;font-weight:600;display:block}
+.cost{color:var(--gold);font-size:13px;margin-top:2px}
+.addf input,.addf select{width:100%;background:#0c1017;border:1px solid var(--line);color:var(--txt);font:inherit;padding:11px 12px;border-radius:12px;margin-bottom:8px}
+.addrow{display:flex;gap:8px;align-items:flex-start}
+.addrow input{width:76px;flex:0 0 76px}
+.addrow select{flex:1;min-width:0}
+.qrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1d2431;font-size:14px}
+.qrow:last-child{border-bottom:0}
+.qrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{background:#241318;border:1px solid #4a2028;color:#ff9aa8;border-radius:9px;width:32px;height:32px;font-size:16px;line-height:1;cursor:pointer;flex:0 0 32px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(11,13,18,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:11px;font-weight:600;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button .ic{font-size:19px;line-height:1}
+nav button.on{color:var(--txt)}
+nav button.on .ic{filter:drop-shadow(0 0 8px rgba(124,92,255,.9))}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,8,12,.72);z-index:50;opacity:1;transition:opacity .5s}
+.overlay.out{opacity:0}
+.ovcard{text-align:center;padding:30px 40px;border-radius:22px;background:radial-gradient(circle at 50% 0,#3a2a7a,#141821);border:1px solid #4a3a8a;box-shadow:0 0 60px rgba(124,92,255,.5)}
+.ovlvl{font-size:44px;font-weight:900;background:linear-gradient(90deg,#8b6cff,#22d3a6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ovtxt{color:#cfd8e6;margin-top:6px;letter-spacing:1px;font-size:13px;text-transform:uppercase}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2333;border:1px solid #3a4a66;color:#e9eef7;padding:10px 16px;border-radius:99px;font-size:14px;z-index:60;transition:opacity .4s;white-space:nowrap}
+.toast.out{opacity:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+"use strict";
+
+var KEY="seviye_atlama_v1";
+var STATS={disiplin:"Disiplin",beden:"Beden",zihin:"Zihin",odak:"Odak"};
+
+var Q0=[
+ {id:"q1",name:"Günün hedefini yaz",xp:5,stat:"odak"},
+ {id:"q2",name:"20 dk spor / yürüyüş",xp:15,stat:"beden"},
+ {id:"q3",name:"1 saat odaklı çalışma",xp:20,stat:"odak"},
+ {id:"q4",name:"1 saat telefonu bırak",xp:15,stat:"disiplin"},
+ {id:"q5",name:"2 litre su",xp:10,stat:"beden"},
+ {id:"q6",name:"23:30 öncesi yatak",xp:15,stat:"disiplin"},
+ {id:"q7",name:"10 dk gün değerlendirmesi",xp:10,stat:"zihin"}
+];
+var R0=[
+ {id:"r1",name:"1 saat oyun / dizi",cost:10},
+ {id:"r2",name:"Cheat meal",cost:20},
+ {id:"r3",name:"Dışarı çık / sinema",cost:40},
+ {id:"r4",name:"Cezasız tembel gün",cost:60},
+ {id:"r5",name:"Kendine alışveriş ödülü",cost:90}
+];
+
+function dk(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function today(){return dk(new Date());}
+function parse(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function shift(k,n){var d=parse(k);d.setDate(d.getDate()+n);return dk(d);}
+function weekOf(k){var d=parse(k);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return dk(d);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function need(l){return 60+(l-1)*40;}
+
+function fresh(){
+ return {v:1,xp:0,coins:0,stats:{disiplin:0,beden:0,zihin:0,odak:0},
+  streak:0,best:0,lastDay:null,days:{},
+  quests:Q0.map(function(q){return {id:q.id,name:q.name,xp:q.xp,stat:q.stat};}),
+  rewards:R0.map(function(r){return {id:r.id,name:r.name,cost:r.cost};}),
+  boss:{week:null,count:0,target:3,name:"Haftada 3 antrenman",xp:120,coin:20,done:false}};
+}
+function load(){
+ try{
+  var raw=localStorage.getItem(KEY);
+  if(!raw) return fresh();
+  var s=JSON.parse(raw), f=fresh();
+  if(!s||typeof s!=="object") return f;
+  s.quests=Array.isArray(s.quests)?s.quests:f.quests;
+  s.rewards=Array.isArray(s.rewards)?s.rewards:f.rewards;
+  s.stats=Object.assign(f.stats,s.stats||{});
+  s.days=s.days||{};
+  s.boss=Object.assign(f.boss,s.boss||{});
+  s.xp=Number(s.xp)||0; s.coins=Number(s.coins)||0;
+  s.streak=Number(s.streak)||0; s.best=Number(s.best)||0;
+  s.lastDay=s.lastDay||null;
+  return s;
+ }catch(e){return fresh();}
+}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+function levelInfo(xp){
+ var lvl=1,rem=Math.max(0,xp);
+ while(rem>=need(lvl)&&lvl<999){rem-=need(lvl);lvl++;}
+ return {level:lvl,into:rem,need:need(lvl)};
+}
+function mult(){return 1+Math.min(S.streak,10)*0.05;}
+
+function rollover(){
+ var t=today();
+ if(!S.lastDay){S.lastDay=t;}
+ var cur=S.lastDay;
+ if(cur>t){S.lastDay=t;cur=t;}
+ var guard=0;
+ while(cur<t&&guard<400){
+  var day=S.days[cur];
+  var done=day&&day.done?day.done.length:0;
+  if(done===0){S.xp=Math.max(0,S.xp-25);S.streak=0;}
+  else{
+   S.streak+=1;if(S.streak>S.best)S.best=S.streak;
+   if(done>=S.quests.length&&S.quests.length>0){S.xp+=20;S.coins+=5;}
+  }
+  cur=shift(cur,1);guard++;
+ }
+ S.lastDay=t;
+ var wk=weekOf(t);
+ if(S.boss.week!==wk){S.boss.week=wk;S.boss.count=0;S.boss.done=false;}
+ var keep=shift(t,-120);
+ Object.keys(S.days).forEach(function(k){if(k<keep)delete S.days[k];});
+ save();
+}
+
+function dayOf(){var t=today();if(!S.days[t])S.days[t]={done:[],given:{}};if(!S.days[t].given)S.days[t].given={};return S.days[t];}
+
+function showLevelUp(lvl){
+ var o=document.createElement("div");o.className="overlay";
+ o.innerHTML='<div class="ovcard"><div class="ovlvl">SEVİYE '+lvl+'</div><div class="ovtxt">Seviye atladın</div></div>';
+ document.body.appendChild(o);
+ setTimeout(function(){o.classList.add("out");},1500);
+ setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},2400);
+ if(navigator.vibrate)try{navigator.vibrate(30);}catch(e){}
+}
+function toast(msg){
+ var t=document.createElement("div");t.className="toast";t.textContent=msg;
+ document.body.appendChild(t);
+ setTimeout(function(){t.classList.add("out");},1400);
+ setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},2000);
+}
+function checkLevel(before){
+ var now=levelInfo(S.xp).level;
+ if(now>before){showLevelUp(now);if(navigator.vibrate)try{navigator.vibrate([20,40,20]);}catch(e){}}
+}
+
+function toggleQuest(id){
+ var day=dayOf();
+ var q=null;for(var i=0;i<S.quests.length;i++){if(S.quests[i].id===id)q=S.quests[i];}
+ if(!q)return;
+ var before=levelInfo(S.xp).level;
+ var idx=day.done.indexOf(id);
+ if(idx>=0){
+  day.done.splice(idx,1);
+  var back=Number(day.given[id])||0;
+  S.xp=Math.max(0,S.xp-back);
+  S.coins=Math.max(0,S.coins-1);
+  S.stats[q.stat]=Math.max(0,(S.stats[q.stat]||0)-1);
+  delete day.given[id];
+ }else{
+  var amt=Math.round(q.xp*mult());
+  day.done.push(id);
+  day.given[id]=amt;
+  S.xp+=amt;
+  S.coins+=1;
+  S.stats[q.stat]=(S.stats[q.stat]||0)+1;
+  toast("+"+amt+" XP");
+ }
+ save();
+ render();
+ checkLevel(before);
+}
+
+function bossHit(){
+ var before=levelInfo(S.xp).level;
+ if(S.boss.done){toast("Bu haftanın boss'u bitti");return;}
+ S.boss.count=Math.min(S.boss.target,S.boss.count+1);
+ if(S.boss.count>=S.boss.target){
+  S.boss.done=true;S.xp+=S.boss.xp;S.coins+=S.boss.coin;
+  toast("BOSS YENİLDİ +"+S.boss.xp+" XP");
+ }
+ save();render();checkLevel(before);
+}
+
+function headerHTML(){
+ var li=levelInfo(S.xp);
+ var pct=Math.round(li.into/li.need*100);
+ var day=dayOf();
+ var doneCount=S.quests.filter(function(q){return day.done.indexOf(q.id)>=0;}).length;
+ return '<header class="hdr">'+
+  '<div class="lvl"><div class="lvlnum">'+li.level+'</div><div class="lvlsub">SEVİYE</div></div>'+
+  '<div class="hinfo">'+
+   '<div class="row"><b>'+S.xp+' XP</b><span class="mut">'+li.into+' / '+li.need+'</span></div>'+
+   '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+   '<div class="chips">'+
+    '<span class="chip">🔥 '+S.streak+' gün</span>'+
+    '<span class="chip gold">🪙 '+S.coins+'</span>'+
+    '<span class="chip">✅ '+doneCount+'/'+S.quests.length+'</span>'+
+   '</div>'+
+  '</div>'+
+ '</header>';
+}
+
+function questsHTML(){
+ var day=dayOf();
+ var total=S.quests.length;
+ var done=S.quests.filter(function(q){return day.done.indexOf(q.id)>=0;}).length;
+ var all=total>0&&done>=total;
+ var h='';
+ if(total===0){
+  h+='<div class="card">Henüz görev yok. <b>Ayarlar</b> sekmesinden ekle.</div>';
+ }else{
+  h+='<h2>Günlük görevler · '+done+'/'+total+'</h2>';
+  S.quests.forEach(function(q){
+   var on=day.done.indexOf(q.id)>=0;
+   var amt=Math.round(q.xp*mult());
+   h+='<button class="quest'+(on?' on':'')+'" data-act="toggle" data-id="'+q.id+'">'+
+     '<span class="box">'+(on?'✓':'')+'</span>'+
+     '<span class="qtxt"><b>'+esc(q.name)+'</b><small>+'+amt+' XP · '+STATS[q.stat]+'</small></span>'+
+    '</button>';
+  });
+  if(all)h+='<div class="card" style="border-color:#2f6b52;background:#142a20">🔥 Tam gün! Yarın streak '+S.streak+'. Güne +20 XP ve +5 🪙 bonus eklendi.</div>';
+ }
+ h+='<h2>Boss</h2>';
+ h+='<div class="card boss'+(S.boss.done?' done':'')+'">'+
+   '<div class="bossTop"><span class="tag">HAFTANIN BOSS\'U</span><span class="mut">+'+S.boss.xp+' XP · +'+S.boss.coin+' 🪙</span></div>'+
+   '<div class="bossName">'+esc(S.boss.name)+'</div>'+
+   '<div class="bar big"><i style="width:'+Math.round(S.boss.count/S.boss.target*100)+'%"></i></div>'+
+   '<div class="bossBottom"><span class="mut">'+S.boss.count+' / '+S.boss.target+'</span>'+
+    (S.boss.done?'<span class="ok">Yenildi ✓</span>':'<button class="btn sm" data-act="boss">+1</button>')+
+   '</div></div>';
+ return h;
+}
+
+function charHTML(){
+ var li=levelInfo(S.xp);
+ var keys=Object.keys(STATS);
+ var max=1;
+ keys.forEach(function(k){if((S.stats[k]||0)>max)max=S.stats[k]||0;});
+ var h='<h2>Karakter</h2>';
+ h+='<div class="card">'+
+  '<div class="row"><span class="mut">Toplam XP</span><b>'+S.xp+'</b></div>'+
+  '<div class="row"><span class="mut">Seviye</span><b>'+li.level+'</b></div>'+
+  '<div class="row"><span class="mut">Sonraki seviye</span><b>'+(li.need-li.into)+' XP kaldı</b></div>'+
+  '<div class="row"><span class="mut">Güncel streak</span><b>🔥 '+S.streak+' gün</b></div>'+
+  '<div class="row"><span class="mut">Rekor streak</span><b>'+S.best+' gün</b></div>'+
+  '<div class="row"><span class="mut">Streak çarpanı</span><b>x'+mult().toFixed(2)+'</b></div>'+
+ '</div>';
+ h+='<h2>Statlar</h2><div class="card">';
+ keys.forEach(function(k){
+  var v=S.stats[k]||0;
+  h+='<div class="stat"><div class="row"><span>'+STATS[k]+'</span><b>'+v+'</b></div>'+
+     '<div class="sbar"><i style="width:'+Math.round(v/max*100)+'%"></i></div></div>';
+ });
+ h+='</div>';
+ h+='<h2>Kurallar</h2><div class="card mut" style="font-size:14px;line-height:1.7">'+
+  '• Her görev XP ve 1 🪙 verir; yaptığın stat büyür.<br>'+
+  '• Streak her geçen gün XP çarpanını artırır (max x1.50).<br>'+
+  '• Günü <b>hiç</b> yapmadan kapatırsan: <b>-25 XP</b> ve streak sıfırlanır.<br>'+
+  '• Günün <b>tüm</b> görevlerini yaparsan: <b>+20 XP</b> ve <b>+5 🪙</b>.<br>'+
+  '• 🪙 biriktirip Ödüller sekmesinden harcarsın.</div>';
+ return h;
+}
+
+function rewardsHTML(){
+ var h='<h2>Ödül dükkanı · 🪙 '+S.coins+'</h2>';
+ h+='<div class="card mut" style="font-size:13px">XP seviyeni büyütür, 🪙 ödül alır. Görev yaptıkça 🪙 kazanırsın; harcadığında XP\'in düşmez.</div>';
+ if(S.rewards.length===0)h+='<div class="card">Ödül yok.</div>';
+ S.rewards.forEach(function(r){
+  var can=S.coins>=r.cost;
+  h+='<div class="reward"><div><b>'+esc(r.name)+'</b><div class="cost">'+r.cost+' 🪙</div></div>'+
+     '<button class="btn sm'+(can?'':' ghost')+'" data-act="buy" data-id="'+r.id+'"'+(can?'':' disabled')+'>Al</button></div>';
+ });
+ return h;
+}
+
+function settingsHTML(){
+ var h='<h2>Görevler</h2><div class="card">';
+ if(S.quests.length===0)h+='<div class="mut" style="font-size:14px">Görev yok.</div>';
+ S.quests.forEach(function(q){
+  h+='<div class="qrow"><span>'+esc(q.name)+' <span class="mut">· '+q.xp+' XP · '+STATS[q.stat]+'</span></span>'+
+     '<button class="x" data-act="delq" data-id="'+q.id+'">×</button></div>';
+ });
+ h+='</div>';
+ h+='<h2>Yeni görev</h2><div class="card"><form data-form="quest">'+
+   '<input id="qname" placeholder="Görev adı (ör. 30 dk kitap)" maxlength="46" required>'+
+   '<div class="addrow">'+
+    '<input id="qxp" type="number" min="1" max="100" value="10" required>'+
+    '<select id="qstat">'+Object.keys(STATS).map(function(k){return '<option value="'+k+'">'+STATS[k]+'</option>';}).join("")+'</select>'+
+    '<button class="btn" type="submit">Ekle</button>'+
+   '</div></form></div>';
+ h+='<h2>Veri</h2><div class="card">'+
+   '<div class="mut" style="font-size:13px;margin-bottom:10px">Her şey bu cihazda, tarayıcıda saklanır. Sıfırlarsan tüm XP, streak ve geçmiş gider.</div>'+
+   '<button class="btn danger" data-act="reset">Her şeyi sıfırla</button></div>';
+ return h;
+}
+
+var tab="gorev";
+function navHTML(){
+ var items=[["gorev","🎯","Görev"],["karakter","🧬","Karakter"],["odul","🪙","Ödüller"],["ayar","⚙️","Ayarlar"]];
+ return '<nav>'+items.map(function(it){
+  return '<button data-act="tab" data-tab="'+it[0]+'" class="'+(tab===it[0]?"on":"")+'"><span class="ic">'+it[1]+'</span>'+it[2]+'</button>';
+ }).join("")+'</nav>';
+}
+
+function render(){
+ var body="";
+ if(tab==="gorev")body=questsHTML();
+ else if(tab==="karakter")body=charHTML();
+ else if(tab==="odul")body=rewardsHTML();
+ else body=settingsHTML();
+ document.getElementById("app").innerHTML=headerHTML()+body+navHTML();
+}
+
+var app=document.getElementById("app");
+app.addEventListener("click",function(e){
+ var el=e.target.closest("[data-act]");
+ if(!el)return;
+ var act=el.getAttribute("data-act");
+ if(act==="tab"){tab=el.getAttribute("data-tab");render();window.scrollTo(0,0);}
+ else if(act==="toggle"){toggleQuest(el.getAttribute("data-id"));}
+ else if(act==="boss"){bossHit();}
+ else if(act==="delq"){
+  var id=el.getAttribute("data-id");
+  if(confirm("Bu görev silinsin mi?")){
+   S.quests=S.quests.filter(function(q){return q.id!==id;});
+   Object.keys(S.days).forEach(function(k){
+    var d=S.days[k];
+    if(d&&d.done)d.done=d.done.filter(function(x){return x!==id;});
+    if(d&&d.given)delete d.given[id];
+   });
+   save();render();
+  }
+ }
+ else if(act==="buy"){
+  var rid=el.getAttribute("data-id"),r=null;
+  S.rewards.forEach(function(x){if(x.id===rid)r=x;});
+  if(!r)return;
+  if(S.coins<r.cost){toast("Yetersiz 🪙");return;}
+  if(confirm(r.name+" için "+r.cost+" 🪙 harcansın mı?")){
+   S.coins-=r.cost;save();render();
+   toast("Afiyet olsun: "+r.name);
+  }
+ }
+ else if(act==="reset"){
+  if(confirm("Tüm ilerleme silinsin mi? Bu geri alınamaz.")){
+   try{localStorage.removeItem(KEY);}catch(err){}
+   S=fresh();rollover();save();tab="gorev";render();
+  }
+ }
+});
+
+app.addEventListener("submit",function(e){
+ var f=e.target.closest("[data-form]");
+ if(!f)return;
+ e.preventDefault();
+ if(f.getAttribute("data-form")==="quest"){
+  var name=document.getElementById("qname").value.trim();
+  var xp=parseInt(document.getElementById("qxp").value,10);if(!xp||xp<1)xp=10;if(xp>100)xp=100;
+  var stat=document.getElementById("qstat").value;
+  if(!STATS[stat])stat="disiplin";
+  if(name){
+   S.quests.push({id:"q"+Date.now(),name:name.slice(0,46),xp:xp,stat:stat});
+   save();render();
+   toast("Görev eklendi");
+  }
+ }
+});
+
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden){var before=S.lastDay;rollover();if(before!==S.lastDay)render();}
+});
+
+rollover();
+save();
+render();
+
+var mf={name:"Seviye Atlama",short_name:"Seviye",start_url:".",display:"standalone",background_color:"#0b0d12",theme_color:"#0b0d12",orientation:"portrait"};
+try{
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0b0d12"/><circle cx="256" cy="256" r="170" fill="#7c5cff" opacity="0.18"/><text x="256" y="330" font-size="230" font-weight="700" font-family="sans-serif" fill="#8b6cff" text-anchor="middle">S</text></svg>';
+ mf.icons=[{src:"data:image/svg+xml,"+encodeURIComponent(svg),sizes:"512x512",type:"image/svg+xml",purpose:"any"}];
+ var l=document.createElement("link");l.rel="manifest";
+ l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/json"}));
+ document.head.appendChild(l);
+}catch(e){}
+})();
+</script>
+</body>
+</html>
